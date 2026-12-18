@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Result – AyuMeet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Result sidebar">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('index') }}" class="brand-wordmark">AyuMeet</a>
+        <button id="sidebar-close" class="menu-toggle" type="button" aria-label="Close sidebar">Close</button>
+      </div>
+
+      <p class="sidebar-tagline">Prepare Today. Perform Tomorrow.</p>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}" class="sidebar-link">
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}#module-ai-prep" class="sidebar-link">
+          <span>AI Interview Preparation</span>
+          <span class="sidebar-status-note">Soon</span>
+        </a>
+        <a href="{{ url_for('mock_interview') }}" class="sidebar-link active">
+          <span>Mock Interview</span>
+        </a>
+        <a href="{{ url_for('resume_analysis') }}" class="sidebar-link">
+          <span>Resume Analysis</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link">
+          <span>My Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-name">{{ user['name'] }}</span>
+          <span>{{ user['email'] }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger-outline btn-sm btn-full">Logout</a>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-expanded="false" aria-controls="workspace-sidebar">Menu</button>
+          <span class="topbar-breadcrumb">Interview Result</span>
+        </div>
+        <div class="topbar-right">
+          <a href="{{ url_for('mock_interview') }}" class="btn btn-secondary btn-sm">New Interview</a>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Return to Dashboard</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="workspace-flash">
+            {% for category, message in messages %}
+              <div class="flash-alert flash-{{ category }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Close notification">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main class="workspace-content">
+        <section class="welcome-banner">
+          <div>
+            <h1 class="welcome-title">{{ result['category'] }} Result</h1>
+            <p class="welcome-subtitle">{{ result['overall_message'] }}</p>
+          </div>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+        </section>
+
+        <section aria-label="Result metrics">
+          <div class="overview-grid">
+            <article class="stat-card">
+              <p class="stat-label">Interview Category</p>
+              <p class="stat-value-sm">{{ result['category'] }}</p>
+              <p class="stat-caption tabular-nums">{{ interview['created_at'] }}</p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Total Questions</p>
+              <p class="stat-number tabular-nums">{{ result['total_questions'] }}</p>
+              <p class="stat-caption">Placement questions attempted</p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Correctness Score</p>
+              <p class="stat-number tabular-nums">{{ result['total_score'] }} / {{ result['max_total_score'] }}</p>
+              <p class="stat-caption">Based on keyword coverage</p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Percentage</p>
+              <p class="stat-number tabular-nums">{{ result['percentage'] }}%</p>
+              <p class="stat-caption">Saved to your dashboard</p>
+            </article>
+          </div>
+        </section>
+
+        <p class="profile-note result-disclaimer">
+          Evaluation Method: Scores are generated using basic keyword matching against expected placement concepts (not an external AI model).
+        </p>
+
+        {% if result['question_results'] %}
+          <section class="result-breakdown-section" aria-labelledby="feedback-heading">
+            <div class="workspace-section-header">
+              <h2 id="feedback-heading" class="workspace-section-title">Individual Question Feedback</h2>
+              <p class="workspace-section-desc">Review how your answers matched expected concepts for each question.</p>
+            </div>
+
+            <div class="feedback-list">
+              {% for item in result['question_results'] %}
+                <article class="feedback-card">
+                  <div class="feedback-header">
+                    <span class="module-number">Question 0{{ loop.index }}</span>
+                    <span class="feedback-verdict {% if item['feedback'] == 'Good answer' %}verdict-good{% elif item['feedback'] == 'Partially correct' %}verdict-partial{% else %}verdict-low{% endif %}">
+                      {{ item['feedback'] }} &middot; <span class="tabular-nums">{{ item['score'] }}/{{ item['max_marks'] }}</span>
+                    </span>
+                  </div>
+
+                  <h3 class="card-title">{{ item['question'] }}</h3>
+
+                  <div class="feedback-answer-box">
+                    <p class="stat-label">Your Submitted Answer</p>
+                    <p class="card-text">{{ item['answer'] if item['answer'] else 'No answer provided.' }}</p>
+                  </div>
+
+                  <p class="stat-caption">{{ item['feedback_detail'] }}</p>
+
+                  <div class="keyword-summary">
+                    {% if item['matched_keywords'] %}
+                      <p class="keyword-line"><strong>Matched concepts:</strong> {{ item['matched_keywords'] | join(', ') }}</p>
+                    {% endif %}
+                    {% if item['missing_keywords'] %}
+                      <p class="keyword-line"><strong>Suggested concepts to review:</strong> {{ item['missing_keywords'] | join(', ') }}</p>
+                    {% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+
+        <div class="result-footer-actions">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+          <a href="{{ url_for('mock_interview') }}" class="btn btn-secondary">Take Another Mock Interview</a>
+        </div>
+      </main>
+
+      <footer class="workspace-footer">
+        <span>AyuMeet &ndash; Prepare Today. Perform Tomorrow.</span>
+        <span>&copy; 2026 AyuMeet</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

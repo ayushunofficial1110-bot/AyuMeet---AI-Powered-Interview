@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Interview – AyuMeet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Mock interview sidebar">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('index') }}" class="brand-wordmark">AyuMeet</a>
+        <button id="sidebar-close" class="menu-toggle" type="button" aria-label="Close sidebar">Close</button>
+      </div>
+
+      <p class="sidebar-tagline">Prepare Today. Perform Tomorrow.</p>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}" class="sidebar-link">
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}#module-ai-prep" class="sidebar-link">
+          <span>AI Interview Preparation</span>
+          <span class="sidebar-status-note">Soon</span>
+        </a>
+        <a href="{{ url_for('mock_interview') }}" class="sidebar-link active">
+          <span>Mock Interview</span>
+        </a>
+        <a href="{{ url_for('resume_analysis') }}" class="sidebar-link">
+          <span>Resume Analysis</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link">
+          <span>My Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-name">{{ user['name'] }}</span>
+          <span>{{ user['email'] }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger-outline btn-sm btn-full">Logout</a>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-expanded="false" aria-controls="workspace-sidebar">Menu</button>
+          <span class="topbar-breadcrumb">Mock Interview</span>
+        </div>
+        <div class="topbar-right">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-sm">Logout</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="workspace-flash">
+            {% for category, message in messages %}
+              <div class="flash-alert flash-{{ category }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Close notification">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main class="workspace-content">
+        {% if not selected_category %}
+          <section class="welcome-banner">
+            <div>
+              <h1 class="welcome-title">Start a Mock Interview</h1>
+              <p class="welcome-subtitle">Choose an interview category below to answer 5 placement-focused questions one at a time.</p>
+            </div>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+          </section>
+
+          <section aria-labelledby="category-heading">
+            <div class="workspace-section-header">
+              <h2 id="category-heading" class="workspace-section-title">Select Interview Category</h2>
+              <p class="workspace-section-desc">Each session evaluates your written answers using basic keyword matching against core placement concepts.</p>
+            </div>
+
+            <form action="{{ url_for('mock_interview') }}" method="POST" class="category-selector-form">
+              <input type="hidden" name="action" value="start_interview">
+
+              <div class="category-grid">
+                {% for category in categories %}
+                  <label class="category-card">
+                    <input
+                      type="radio"
+                      name="category"
+                      value="{{ category }}"
+                      class="category-radio"
+                      {% if loop.first %}checked{% endif %}
+                    >
+                    <div class="category-card-body">
+                      <span class="module-number">Category 0{{ loop.index }}</span>
+                      <h3 class="card-title">{{ category }}</h3>
+                      <p class="card-text">5 questions &middot; Keyword evaluation</p>
+                    </div>
+                  </label>
+                {% endfor %}
+              </div>
+
+              <div class="category-start-bar">
+                <button type="submit" class="btn btn-primary">Start Interview</button>
+              </div>
+            </form>
+          </section>
+        {% else %}
+          <section class="welcome-banner">
+            <div>
+              <h1 class="welcome-title">{{ selected_category }}</h1>
+              <p class="welcome-subtitle">Answer each question clearly. Your typed responses stay saved as you move between questions.</p>
+            </div>
+            <a href="{{ url_for('mock_interview') }}" class="btn btn-secondary">Change Category</a>
+          </section>
+
+          <section id="interview-runner" class="interview-panel" aria-live="polite">
+            <!-- Only public question fields (id, category, question) are sent to the browser; grading keywords remain on the server -->
+            <script id="questions-data" type="application/json">{{ questions | tojson }}</script>
+
+            <form id="interview-submit-form" action="{{ url_for('mock_interview') }}" method="POST">
+              <input type="hidden" name="action" value="submit_interview">
+              <input type="hidden" name="category" value="{{ selected_category }}">
+
+              <!-- Hidden inputs keep every question's answer synced for final form POST -->
+              {% for q in questions %}
+                <input type="hidden" id="hidden-answer-{{ q['id'] }}" name="answer_{{ q['id'] }}" value="">
+              {% endfor %}
+
+              <!-- Question Step View -->
+              <div id="question-step-view">
+                <div class="interview-progress-bar">
+                  <span id="question-counter" class="module-number tabular-nums">Question 1 of {{ questions | length }}</span>
+                  <span id="answered-counter" class="stat-caption tabular-nums">0 of {{ questions | length }} answered</span>
+                </div>
+
+                <div class="question-dots" id="question-nav-dots">
+                  {% for q in questions %}
+                    <button
+                      type="button"
+                      class="question-step-btn {% if loop.first %}active{% endif %}"
+                      data-index="{{ loop.index0 }}"
+                    >
+                      Q{{ loop.index }}
+                    </button>
+                  {% endfor %}
+                </div>
+
+                <h2 id="active-question-text" class="interview-question-title">
+                  {{ questions[0]['question'] }}
+                </h2>
+
+                <div class="form-group">
+                  <label for="answer-textarea" class="form-label">Your Answer</label>
+                  <textarea
+                    id="answer-textarea"
+                    rows="6"
+                    class="form-input interview-textarea"
+                    placeholder="Write your explanation here, including relevant technical concepts and examples..."
+                  ></textarea>
+                </div>
+
+                <div class="interview-nav-actions">
+                  <button type="button" id="prev-question-btn" class="btn btn-secondary" disabled>Previous Question</button>
+                  <div class="interview-right-actions">
+                    <button type="button" id="next-question-btn" class="btn btn-primary">Next Question</button>
+                    <button type="button" id="review-answers-btn" class="btn btn-secondary">Review Answers</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Review Answers Step View -->
+              <div id="review-step-view" class="hidden-panel">
+                <div class="interview-progress-bar">
+                  <span class="module-number">Review Your Answers</span>
+                  <span class="stat-caption">{{ selected_category }}</span>
+                </div>
+
+                <div id="review-list" class="review-list"></div>
+
+                <div class="interview-nav-actions">
+                  <button type="button" id="back-to-questions-btn" class="btn btn-secondary">Back to Questions</button>
+                  <button type="submit" class="btn btn-primary">Submit Interview</button>
+                </div>
+              </div>
+            </form>
+          </section>
+        {% endif %}
+      </main>
+
+      <footer class="workspace-footer">
+        <span>AyuMeet &ndash; Prepare Today. Perform Tomorrow.</span>
+        <span>&copy; 2026 AyuMeet</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

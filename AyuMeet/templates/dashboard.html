@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – AyuMeet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Dashboard sidebar">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('index') }}" class="brand-wordmark">AyuMeet</a>
+        <button id="sidebar-close" class="menu-toggle" type="button" aria-label="Close sidebar">Close</button>
+      </div>
+
+      <p class="sidebar-tagline">Prepare Today. Perform Tomorrow.</p>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}" class="sidebar-link">
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+          <span>Dashboard</span>
+        </a>
+        <a href="#module-ai-prep" class="sidebar-link">
+          <span>AI Interview Preparation</span>
+          <span class="sidebar-status-note">Soon</span>
+        </a>
+        <a href="{{ url_for('mock_interview') }}" class="sidebar-link">
+          <span>Mock Interview</span>
+        </a>
+        <a href="{{ url_for('resume_analysis') }}" class="sidebar-link">
+          <span>Resume Analysis</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link">
+          <span>My Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-name">{{ user['name'] }}</span>
+          <span>{{ user['email'] }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger-outline btn-sm btn-full">Logout</a>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-expanded="false" aria-controls="workspace-sidebar">Menu</button>
+          <span class="topbar-breadcrumb">Student Dashboard</span>
+        </div>
+        <div class="topbar-right">
+          <a href="{{ url_for('profile') }}" class="btn btn-secondary btn-sm">My Profile</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-sm">Logout</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="workspace-flash">
+            {% for category, message in messages %}
+              <div class="flash-alert flash-{{ category }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Close notification">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main class="workspace-content">
+        <section class="welcome-banner">
+          <div>
+            <h1 class="welcome-title">Welcome, {{ user['name'] }}</h1>
+            <p class="welcome-subtitle">Prepare Today. Perform Tomorrow. Review your readiness summary and upcoming modules below.</p>
+          </div>
+          <a href="{{ url_for('profile') }}" class="btn btn-secondary">View Account Details</a>
+        </section>
+
+        <section aria-label="Overview metrics">
+          <div class="overview-grid">
+            <article class="stat-card">
+              <p class="stat-label">Total Interviews</p>
+              <p class="stat-number tabular-nums">{{ stats['total_interviews'] }}</p>
+              <p class="stat-caption">Completed mock interviews</p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Resume Analyses</p>
+              <p class="stat-number tabular-nums">{{ stats['total_resumes'] }}</p>
+              <p class="stat-caption">Saved resume reviews</p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Practice Sessions</p>
+              <p class="stat-number tabular-nums">{{ stats['total_practice'] }}</p>
+              <p class="stat-caption">Topic practice logs</p>
+            </article>
+
+            <article class="stat-card">
+              <p class="stat-label">Average Interview Score</p>
+              <p class="stat-number tabular-nums">{{ stats['avg_score'] }}%</p>
+              <p class="stat-caption">Mean score across interviews</p>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="modules-heading">
+          <div class="workspace-section-header">
+            <h2 id="modules-heading" class="workspace-section-title">Preparation Modules</h2>
+            <p class="workspace-section-desc">Explore core AyuMeet modules. Database tracking is active; interactive AI practice modules arrive next.</p>
+          </div>
+
+          <div class="module-grid">
+            <article id="module-ai-prep" class="module-card">
+              <div>
+                <div class="module-meta">
+                  <span class="module-number">01. AI Interview Preparation</span>
+                  <span class="module-status-text">Coming Soon</span>
+                </div>
+                <h3 class="card-title">AI Interview Preparation</h3>
+                <p class="card-text">Prepare for interviews with topic-based questions.</p>
+              </div>
+              <div class="module-actions">
+                <span class="coming-soon-note">Available in upcoming release</span>
+              </div>
+            </article>
+
+            <article id="module-mock" class="module-card">
+              <div>
+                <div class="module-meta">
+                  <span class="module-number">02. Mock Interview</span>
+                  <span class="module-status-text module-status-ready">Active</span>
+                </div>
+                <h3 class="card-title">Mock Interview</h3>
+                <p class="card-text">Practice interview questions and evaluate your answers.</p>
+              </div>
+              <div class="module-actions">
+                <a href="{{ url_for('mock_interview') }}" class="btn btn-primary btn-sm">Start Mock Interview</a>
+              </div>
+            </article>
+
+            <article id="module-resume" class="module-card">
+              <div>
+                <div class="module-meta">
+                  <span class="module-number">03. Resume Analysis</span>
+                  <span class="module-status-text module-status-ready">Active</span>
+                </div>
+                <h3 class="card-title">Resume Analysis</h3>
+                <p class="card-text">Upload your PDF resume to check core sections, technical skills, and improvement tips.</p>
+              </div>
+              <div class="module-actions">
+                <a href="{{ url_for('resume_analysis') }}" class="btn btn-primary btn-sm">Analyze Resume</a>
+              </div>
+            </article>
+
+            <article class="module-card">
+              <div>
+                <div class="module-meta">
+                  <span class="module-number">04. Account</span>
+                  <span class="module-status-text module-status-ready">Active</span>
+                </div>
+                <h3 class="card-title">My Profile</h3>
+                <p class="card-text">View and manage your account information.</p>
+              </div>
+              <div class="module-actions">
+                <a href="{{ url_for('profile') }}" class="btn btn-primary btn-sm">Open My Profile</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="activity-heading">
+          <div class="workspace-section-header">
+            <h2 id="activity-heading" class="workspace-section-title">Recent Activity</h2>
+            <p class="workspace-section-desc">Latest five records loaded from SQLite for your account.</p>
+          </div>
+
+          <div class="activity-card">
+            {% if recent_activity %}
+              <ul class="activity-list">
+                {% for item in recent_activity %}
+                  <li class="activity-item">
+                    <div>
+                      <p class="activity-title">{{ item['activity_type'] }}</p>
+                      <p class="activity-detail">
+                        {{ item['detail'] }}{% if item['score'] is not none %} &middot; {{ item['score'] }}{% if item['activity_type'] == 'Mock Interview' %}%{% else %} / 100{% endif %}{% endif %}
+                      </p>
+                    </div>
+                    <div class="interview-right-actions">
+                      <span class="activity-time tabular-nums">{{ item['created_at'] }}</span>
+                      {% if item['activity_type'] == 'Mock Interview' %}
+                        <a href="{{ url_for('interview_result', interview_id=item['record_id']) }}" class="btn btn-secondary btn-sm">View Result</a>
+                      {% elif item['activity_type'] == 'Resume Analysis' %}
+                        <a href="{{ url_for('resume_result', analysis_id=item['record_id']) }}" class="btn btn-secondary btn-sm">View Report</a>
+                      {% endif %}
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="empty-state-box">
+                <p class="activity-title">No activity yet</p>
+                <p class="activity-detail">
+                  You have not completed any mock interviews, resume analyses, or practice sessions yet.
+                </p>
+                <div class="empty-state-actions">
+                  <a href="{{ url_for('mock_interview') }}" class="btn btn-primary btn-sm">Start Mock Interview</a>
+                  <a href="{{ url_for('resume_analysis') }}" class="btn btn-secondary btn-sm">Analyze Resume</a>
+                  <a href="#modules-heading" class="btn btn-secondary btn-sm">Explore Available Modules</a>
+                  <a href="{{ url_for('profile') }}" class="btn btn-secondary btn-sm">Manage My Profile</a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="resume-history-section" aria-labelledby="dash-resume-history-heading">
+          <div class="workspace-section-header">
+            <h2 id="dash-resume-history-heading" class="workspace-section-title">Resume Analysis History</h2>
+            <p class="workspace-section-desc">Your uploaded PDF resume reports loaded from SQLite.</p>
+          </div>
+
+          <div class="activity-card">
+            {% if resume_history %}
+              <ul class="activity-list">
+                {% for item in resume_history %}
+                  <li class="activity-item">
+                    <div>
+                      <p class="activity-title">{{ item['file_name'] }}</p>
+                      <p class="activity-detail tabular-nums">Score: {{ item['score'] }} / 100 &middot; {{ item['created_at'] }}</p>
+                    </div>
+                    <a href="{{ url_for('resume_result', analysis_id=item['id']) }}" class="btn btn-secondary btn-sm">View Report</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="empty-state-box">
+                <p class="activity-title">No resume analyses recorded yet</p>
+                <p class="activity-detail">Upload a PDF resume to check your technical skills, section coverage, and score out of 100.</p>
+                <div class="empty-state-actions">
+                  <a href="{{ url_for('resume_analysis') }}" class="btn btn-primary btn-sm">Analyze Resume</a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      </main>
+
+      <footer class="workspace-footer">
+        <span>AyuMeet &ndash; Prepare Today. Perform Tomorrow.</span>
+        <span>&copy; 2026 AyuMeet</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile – AyuMeet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Profile sidebar">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('index') }}" class="brand-wordmark">AyuMeet</a>
+        <button id="sidebar-close" class="menu-toggle" type="button" aria-label="Close sidebar">Close</button>
+      </div>
+
+      <p class="sidebar-tagline">Prepare Today. Perform Tomorrow.</p>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}" class="sidebar-link">
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}#module-ai-prep" class="sidebar-link">
+          <span>AI Interview Preparation</span>
+          <span class="sidebar-status-note">Soon</span>
+        </a>
+        <a href="{{ url_for('mock_interview') }}" class="sidebar-link">
+          <span>Mock Interview</span>
+        </a>
+        <a href="{{ url_for('resume_analysis') }}" class="sidebar-link">
+          <span>Resume Analysis</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link active">
+          <span>My Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-name">{{ user['name'] }}</span>
+          <span>{{ user['email'] }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger-outline btn-sm btn-full">Logout</a>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-expanded="false" aria-controls="workspace-sidebar">Menu</button>
+          <span class="topbar-breadcrumb">My Profile</span>
+        </div>
+        <div class="topbar-right">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-sm">Logout</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="workspace-flash">
+            {% for category, message in messages %}
+              <div class="flash-alert flash-{{ category }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Close notification">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main class="workspace-content">
+        <section class="welcome-banner">
+          <div>
+            <h1 class="welcome-title">My Profile</h1>
+            <p class="welcome-subtitle">View your stored account record and keep your name or email up to date.</p>
+          </div>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </section>
+
+        <div class="profile-grid">
+          <article class="profile-card">
+            <div class="profile-summary">
+              <div class="avatar-initials" aria-hidden="true">{{ user['name'][:1]|upper }}</div>
+              <div>
+                <h2 class="card-title">{{ user['name'] }}</h2>
+                <p class="card-text">{{ user['email'] }}</p>
+              </div>
+            </div>
+
+            <div class="profile-details-list">
+              <div class="profile-detail-row">
+                <span class="detail-key">User ID</span>
+                <span class="detail-value mono-value">#{{ user['id'] }}</span>
+              </div>
+
+              <div class="profile-detail-row">
+                <span class="detail-key">Full Name</span>
+                <span class="detail-value">{{ user['name'] }}</span>
+              </div>
+
+              <div class="profile-detail-row">
+                <span class="detail-key">Email Address</span>
+                <span class="detail-value">{{ user['email'] }}</span>
+              </div>
+
+              <div class="profile-detail-row">
+                <span class="detail-key">Account Creation Date</span>
+                <span class="detail-value tabular-nums">{{ user['created_at'] }}</span>
+              </div>
+            </div>
+
+            <div class="profile-actions">
+              <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Go to Dashboard</a>
+              <a href="{{ url_for('logout') }}" class="btn btn-danger-outline">Logout</a>
+            </div>
+          </article>
+
+          <section class="profile-card" aria-labelledby="edit-profile-heading">
+            <div class="auth-header">
+              <h2 id="edit-profile-heading" class="card-title">Edit Profile</h2>
+              <p class="card-text">Update your full name or email address. Your User ID and creation date remain fixed.</p>
+            </div>
+
+            <form id="profile-form" action="{{ url_for('profile') }}" method="POST" novalidate>
+              <div class="form-group">
+                <label for="profile-name" class="form-label">Full Name</label>
+                <input
+                  type="text"
+                  id="profile-name"
+                  name="name"
+                  class="form-input"
+                  value="{{ form_name if form_name is not none else user['name'] }}"
+                  minlength="2"
+                  required
+                >
+                <p id="profile-name-error" class="form-error-text">Please enter your full name (at least 2 characters).</p>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-email" class="form-label">Email Address</label>
+                <input
+                  type="email"
+                  id="profile-email"
+                  name="email"
+                  class="form-input"
+                  value="{{ form_email if form_email is not none else user['email'] }}"
+                  required
+                >
+                <p id="profile-email-error" class="form-error-text">Please enter a valid email address.</p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Profile Changes</button>
+            </form>
+          </section>
+        </div>
+      </main>
+
+      <footer class="workspace-footer">
+        <span>AyuMeet &ndash; Prepare Today. Perform Tomorrow.</span>
+        <span>&copy; 2026 AyuMeet</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

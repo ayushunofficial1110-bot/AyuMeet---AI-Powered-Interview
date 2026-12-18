@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AyuMeet – Prepare Today. Perform Tomorrow.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('index') }}" class="brand-wordmark">AyuMeet</a>
+
+      <nav id="nav-links" class="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('index') }}" class="nav-link active">Home</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-sm">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm">Login</a>
+          <a href="{{ url_for('signup') }}" class="btn btn-primary btn-sm">Sign Up</a>
+        {% endif %}
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container flash-container">
+        {% for category, message in messages %}
+          <div class="flash-alert flash-{{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-close" aria-label="Close notification">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="main-content">
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-tagline">Prepare Today. Perform Tomorrow.</p>
+          <h1 class="hero-title">Prepare Smarter for Your Next Interview</h1>
+          <p class="hero-subtitle">
+            AyuMeet is a structured interview preparation platform built for students and job seekers to practice technical concepts, analyze resumes, and track readiness in one focused workspace.
+          </p>
+
+          <div class="hero-cta-group">
+            {% if session.get('user_id') %}
+              <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Go to Dashboard</a>
+            {% else %}
+              <a href="{{ url_for('signup') }}" class="btn btn-primary">Get Started</a>
+            {% endif %}
+            <a href="#features" class="btn btn-secondary">Explore Features</a>
+          </div>
+
+          <div class="hero-meta-row">
+            <span>Structured Practice</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Mock Interviews</span>
+            <span aria-hidden="true">&middot;</span>
+            <span>Resume Feedback</span>
+          </div>
+        </div>
+
+        <div class="hero-media-card">
+          <img src="{{ url_for('static', filename='images/hero-prep.jpg') }}" alt="Student preparing for a technical interview at a clean desk">
+          <div class="hero-media-caption">
+            Focused preparation environment for campus placements, technical rounds, and HR interviews.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Platform Features</h2>
+          <p class="section-description">
+            Four core modules designed to guide you from initial topic review to interview-day confidence.
+          </p>
+        </div>
+
+        <div class="cards-grid-4">
+          <article class="surface-card">
+            <p class="card-index">01. Core Concepts</p>
+            <h3 class="card-title">AI Interview Preparation</h3>
+            <p class="card-text">
+              Study topic-based technical and behavioral questions tailored for programming, database, and software engineering roles.
+            </p>
+          </article>
+
+          <article class="surface-card">
+            <p class="card-index">02. Practice Mode</p>
+            <h3 class="card-title">Mock Interview</h3>
+            <p class="card-text">
+              Simulate realistic interview rounds and review structured responses before facing campus recruiters.
+            </p>
+          </article>
+
+          <article class="surface-card">
+            <p class="card-index">03. Document Check</p>
+            <h3 class="card-title">Resume Analysis</h3>
+            <p class="card-text">
+              Evaluate your resume structure, project descriptions, and technical keywords to identify clear improvements.
+            </p>
+          </article>
+
+          <article class="surface-card">
+            <p class="card-index">04. Progress Review</p>
+            <h3 class="card-title">Performance Tracking</h3>
+            <p class="card-text">
+              Keep track of completed sessions, reviewed topics, and steady readiness milestones from your student dashboard.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section-block section-block-white">
+      <div class="container about-grid">
+        <div>
+          <h2 class="section-title">About AyuMeet</h2>
+          <p class="section-description about-lead">
+            Built as an academic full-stack platform for BCA and B.Tech students, AyuMeet brings interview preparation tools together in a straightforward, distraction-free interface.
+          </p>
+          <p class="card-text">
+            Instead of scattering notes across spreadsheets and disconnected sites, students can create a personal account, manage their profile securely, and prepare consistently—living by our motto: <strong>Prepare Today. Perform Tomorrow.</strong>
+          </p>
+        </div>
+
+        <div class="about-points">
+          <article class="surface-card">
+            <h3 class="card-title">Student-Centered Workflow</h3>
+            <p class="card-text">
+              Simple account registration, secure password hashing, and an organized dashboard tailored for placement preparation.
+            </p>
+          </article>
+
+          <article class="surface-card">
+            <h3 class="card-title">Built on Proven Foundations</h3>
+            <p class="card-text">
+              Powered by Python, Flask, and SQLite so data remains lightweight, transparent, and easy to maintain.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section-block section-block-grey">
+      <div class="container contact-grid">
+        <div>
+          <h2 class="section-title">Contact &amp; Support</h2>
+          <p class="section-description contact-lead">
+            Have questions about AyuMeet or campus placement preparation modules? Reach out using the academic project support details.
+          </p>
+          <div class="hero-cta-group">
+            {% if session.get('user_id') %}
+              <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Open Your Dashboard</a>
+            {% else %}
+              <a href="{{ url_for('signup') }}" class="btn btn-primary">Create Free Account</a>
+              <a href="{{ url_for('login') }}" class="btn btn-secondary">Member Login</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="contact-info-list">
+            <div class="contact-row">
+              <span class="contact-label">Project Name</span>
+              <span class="contact-value">AyuMeet</span>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Tagline</span>
+              <span class="contact-value">Prepare Today. Perform Tomorrow.</span>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Support Email</span>
+              <span class="contact-value">support@ayumeet.edu</span>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Availability</span>
+              <span class="contact-value">Monday – Saturday, 9:00 AM – 6:00 PM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><span class="footer-brand">AyuMeet</span> &ndash; Prepare Today. Perform Tomorrow. &copy; 2026 AyuMeet. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        {% if session.get('user_id') %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('logout') }}">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}">Login</a>
+          <a href="{{ url_for('signup') }}">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

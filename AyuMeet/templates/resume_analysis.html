@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Analysis – AyuMeet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="workspace-sidebar" class="sidebar" aria-label="Resume analysis sidebar">
+      <div class="sidebar-brand">
+        <a href="{{ url_for('index') }}" class="brand-wordmark">AyuMeet</a>
+        <button id="sidebar-close" class="menu-toggle" type="button" aria-label="Close sidebar">Close</button>
+      </div>
+
+      <p class="sidebar-tagline">Prepare Today. Perform Tomorrow.</p>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}" class="sidebar-link">
+          <span>Home</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}#module-ai-prep" class="sidebar-link">
+          <span>AI Interview Preparation</span>
+          <span class="sidebar-status-note">Soon</span>
+        </a>
+        <a href="{{ url_for('mock_interview') }}" class="sidebar-link">
+          <span>Mock Interview</span>
+        </a>
+        <a href="{{ url_for('resume_analysis') }}" class="sidebar-link active">
+          <span>Resume Analysis</span>
+        </a>
+        <a href="{{ url_for('profile') }}" class="sidebar-link">
+          <span>My Profile</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-name">{{ user['name'] }}</span>
+          <span>{{ user['email'] }}</span>
+        </div>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger-outline btn-sm btn-full">Logout</a>
+      </div>
+    </aside>
+
+    <div class="workspace-main">
+      <header class="workspace-topbar">
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="sidebar-toggle-btn" type="button" aria-expanded="false" aria-controls="workspace-sidebar">Menu</button>
+          <span class="topbar-breadcrumb">Resume Analysis</span>
+        </div>
+        <div class="topbar-right">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="btn btn-primary btn-sm">Logout</a>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="workspace-flash">
+            {% for category, message in messages %}
+              <div class="flash-alert flash-{{ category }}" role="alert">
+                <span>{{ message }}</span>
+                <button type="button" class="flash-close" aria-label="Close notification">&times;</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      <main class="workspace-content">
+        <section class="welcome-banner">
+          <div>
+            <h1 class="welcome-title">Resume Analysis</h1>
+            <p class="welcome-subtitle">Upload a text-based PDF resume (up to 5 MB) to evaluate core placement sections and detected technical skills.</p>
+          </div>
+          <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </section>
+
+        <div class="profile-grid">
+          <section class="profile-card" aria-labelledby="upload-heading">
+            <div class="auth-header">
+              <h2 id="upload-heading" class="card-title">Upload PDF Resume</h2>
+              <p class="card-text">Only standard PDF (.pdf) documents up to 5 MB are accepted. Scanned image-only PDFs are not supported (OCR is not included).</p>
+            </div>
+
+            <form id="resume-upload-form" action="{{ url_for('resume_analysis') }}" method="POST" enctype="multipart/form-data">
+              <div class="form-group">
+                <label for="resume_file" class="form-label">Select Resume File (.pdf)</label>
+                <div class="upload-dropzone">
+                  <input
+                    type="file"
+                    id="resume_file"
+                    name="resume_file"
+                    accept=".pdf,application/pdf"
+                    class="upload-file-input"
+                    required
+                  >
+                  <p id="selected-file-label" class="stat-caption">No file selected &middot; Maximum size: 5 MB</p>
+                </div>
+                <p id="resume-file-error" class="form-error-text"></p>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Analyze Resume</button>
+            </form>
+
+            <p class="profile-note">
+              Disclaimer: This is a rule-based academic resume analyzer built for college placement practice. Scores do not represent a certified commercial ATS or advanced AI evaluation.
+            </p>
+          </section>
+
+          <section class="profile-card" aria-labelledby="rubric-heading">
+            <div class="auth-header">
+              <h2 id="rubric-heading" class="card-title">100-Mark Scoring Breakdown</h2>
+              <p class="card-text">Scores are calculated transparently using rule-based checks across 7 areas:</p>
+            </div>
+
+            <div class="profile-details-list">
+              <div class="profile-detail-row">
+                <span class="detail-key">Contact Information</span>
+                <span class="detail-value tabular-nums">10 marks</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="detail-key">Education</span>
+                <span class="detail-value tabular-nums">15 marks</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="detail-key">Technical Skills</span>
+                <span class="detail-value tabular-nums">20 marks</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="detail-key">Projects</span>
+                <span class="detail-value tabular-nums">20 marks</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="detail-key">Work Experience</span>
+                <span class="detail-value tabular-nums">15 marks</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="detail-key">Certifications</span>
+                <span class="detail-value tabular-nums">10 marks</span>
+              </div>
+              <div class="profile-detail-row">
+                <span class="detail-key">Readability &amp; Completeness</span>
+                <span class="detail-value tabular-nums">10 marks</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="resume-history-section" aria-labelledby="resume-history-heading">
+          <div class="workspace-section-header">
+            <h2 id="resume-history-heading" class="workspace-section-title">Your Resume Analysis History</h2>
+            <p class="workspace-section-desc">Previously analyzed resumes saved in SQLite strictly for your account.</p>
+          </div>
+
+          <div class="activity-card">
+            {% if history %}
+              <ul class="activity-list">
+                {% for item in history %}
+                  <li class="activity-item">
+                    <div>
+                      <p class="activity-title">{{ item['file_name'] }}</p>
+                      <p class="activity-detail tabular-nums">Score: {{ item['score'] }} / 100 &middot; {{ item['created_at'] }}</p>
+                    </div>
+                    <a href="{{ url_for('resume_result', analysis_id=item['id']) }}" class="btn btn-secondary btn-sm">View Report</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <div class="empty-state-box">
+                <p class="activity-title">No resumes analyzed yet</p>
+                <p class="activity-detail">Upload your first PDF resume above to receive section checks, detected technical skills, and improvement suggestions.</p>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      </main>
+
+      <footer class="workspace-footer">
+        <span>AyuMeet &ndash; Prepare Today. Perform Tomorrow.</span>
+        <span>&copy; 2026 AyuMeet</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
